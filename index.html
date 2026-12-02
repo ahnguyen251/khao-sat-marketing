@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khảo sát nhu cầu marketing</title>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+  <style>
+    /* Layout idea: one question group per screen, big tap targets, sticky Back/Next bar, progress on top. */
+    :root {
+      --bg: #F2F5F4;
+      --surface: #FFFFFF;
+      --ink: #16211E;
+      --muted: #5A6763;
+      --line: #D5DDDA;
+      --accent: #0E6B5C;
+      --accent-ink: #FFFFFF;
+      --accent-soft: #DCEEE9;
+      --must: #8A4B00;
+      --must-bg: #FBE9CC;
+      --err: #B42318;
+      --err-bg: #FEE4E2;
+      --font-display: 'Lexend', 'Be Vietnam Pro', Arial, sans-serif;
+      --font-body: 'Be Vietnam Pro', Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #101816;
+        --surface: #19231F;
+        --ink: #E9F0ED;
+        --muted: #9DB0AA;
+        --line: #2E3D38;
+        --accent: #55C2AC;
+        --accent-ink: #06231D;
+        --accent-soft: #1E3A33;
+        --must: #F3C27A;
+        --must-bg: #3B2C12;
+        --err: #FDA29B;
+        --err-bg: #4A1B18;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101816;
+      --surface: #19231F;
+      --ink: #E9F0ED;
+      --muted: #9DB0AA;
+      --line: #2E3D38;
+      --accent: #55C2AC;
+      --accent-ink: #06231D;
+      --accent-soft: #1E3A33;
+      --must: #F3C27A;
+      --must-bg: #3B2C12;
+      --err: #FDA29B;
+      --err-bg: #4A1B18;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .top .brand {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+
+    .bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width .25s;
+    }
+
+    .stepno {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 26px;
+      line-height: 1.2;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q {
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 14px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .chip:focus-visible,
+    .btn:focus-visible,
+    .seg button:focus-visible,
+    .gcard:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    label.f {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    textarea {
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gcard {
+      font: inherit;
+      text-align: left;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 92px;
+    }
+
+    .gcard b {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .gcard span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .gcard[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .gcard[aria-pressed="true"] b::after {
+      content: " ✓";
+      color: var(--accent);
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .item:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .item .nm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .tag.B {
+      background: var(--must-bg);
+      color: var(--must);
+      border-color: transparent;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg button {
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 4px;
+      min-height: 42px;
+      cursor: pointer;
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-height: 48px;
+      cursor: pointer;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn[disabled] {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .btn.link {
+      border: 0;
+      background: none;
+      color: var(--accent);
+      padding: 6px 0;
+      min-height: 0;
+      text-align: left;
+      text-decoration: underline;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .actions .btn.primary {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 12px 16px;
+    }
+
+    .nav .in {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav .btn.primary {
+      flex: 1;
+    }
+
+    .out {
+      min-height: 260px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      white-space: pre-wrap;
+    }
+
+    .status {
+      margin: 0;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .status.warn {
+      display: block;
+      background: var(--must-bg);
+      color: var(--must);
+    }
+
+    @media (max-width: 440px) {
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar i {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">KHẢO SÁT NHU CẦU MARKETING</div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div class="stepno" id="stepno"></div>
+    </div>
+    <div id="stage" style="display:flex;flex-direction:column;gap:16px"></div>
+  </div>
+  <div class="nav">
+    <div class="in">
+      <button class="btn" id="back" type="button">Quay lại</button>
+      <button class="btn primary" id="next" type="button">Tiếp tục</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Dán Web app URL từ Google Apps Script (dạng https://script.google.com/macros/s/.../exec) vào đây:
+      var WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwL1Oohsp9_62XHJmTuhUUlp18m4lpJjdWplrk9WlvlBysX8BVVYN57QqospZOCkPT4dQ/exec';
+
+      var GROUPS = [
+        {
+          id: 'g1', name: 'Nền tảng thương hiệu', desc: 'Định vị, tên, slogan, kế hoạch năm', items: [
+            ['Nghiên cứu thị trường, đối thủ, khách hàng', 'B'], ['Định vị thương hiệu, điểm khác biệt (USP)', 'B'], ['Tầm nhìn, sứ mệnh, giá trị cốt lõi', 'B'], ['Tên thương hiệu, slogan', 'B'], ['Kế hoạch và ngân sách marketing năm', 'B'], ['Câu chuyện thương hiệu, thông điệp chính', 'N'], ['Giọng điệu thương hiệu (tone of voice)', 'N']]
+        },
+        {
+          id: 'g2', name: 'Bộ nhận diện', desc: 'Logo, màu, font, cẩm nang thương hiệu', items: [
+            ['Logo', 'B'], ['Bảng màu thương hiệu', 'B'], ['Bộ font chữ', 'B'], ['Cẩm nang thương hiệu (brand guideline)', 'B'], ['Họa tiết, bộ icon, phong cách hình ảnh', 'N'], ['Bộ ảnh thương hiệu', 'N'], ['Linh vật (mascot)', 'T']]
+        },
+        {
+          id: 'g3', name: 'Ấn phẩm văn phòng', desc: 'Danh thiếp, hồ sơ năng lực, template', items: [
+            ['Danh thiếp', 'B'], ['Tiêu đề thư, phong bì, kẹp tài liệu', 'B'], ['Chữ ký email', 'B'], ['Template slide thuyết trình', 'B'], ['Hồ sơ năng lực (company profile)', 'B'], ['Mẫu báo giá, hợp đồng, hóa đơn', 'N'], ['Thẻ nhân viên, dây đeo', 'N'], ['Đồng phục', 'N'], ['Tem nhãn, con dấu, sổ tay, bút', 'T']]
+        },
+        {
+          id: 'g4', name: 'Bảo hộ pháp lý', desc: 'Nhãn hiệu, bản quyền, tên miền', items: [
+            ['Tra cứu khả năng đăng ký nhãn hiệu', 'B'], ['Đăng ký nhãn hiệu (tên + logo)', 'B'], ['Hợp đồng chuyển giao quyền thiết kế', 'B'], ['Bản quyền font, ảnh, nhạc, video', 'B'], ['Đăng ký tên miền', 'B'], ['Giữ tên tài khoản mạng xã hội', 'B'], ['Chính sách bảo mật, dữ liệu cá nhân', 'B'], ['Đăng ký quyền tác giả cho logo, mascot', 'N'], ['Thông báo / đăng ký website, app với Bộ Công Thương', 'N'], ['Theo dõi gia hạn, xử lý vi phạm', 'N'], ['Đăng ký kiểu dáng công nghiệp', 'T'], ['Đăng ký nhãn hiệu quốc tế', 'T']]
+        },
+        {
+          id: 'g5', name: 'Website và kênh online', desc: 'Website, landing page, app, mạng xã hội', items: [
+            ['Website công ty', 'B'], ['Email theo tên miền công ty', 'B'], ['Google Business Profile / Google Maps', 'B'], ['Trang mạng xã hội chính thức', 'B'], ['Ảnh đại diện, ảnh bìa, mẫu bài đăng', 'B'], ['Công cụ đo lường', 'B'], ['Landing page theo sản phẩm / chiến dịch', 'N'], ['CRM và email marketing', 'N'], ['Ứng dụng di động (iOS / Android)', 'T'], ['Live chat / chatbot', 'T']]
+        },
+        {
+          id: 'g6', name: 'Nội dung và quảng cáo online', desc: 'Bài viết, hình ảnh, video, chạy quảng cáo', items: [
+            ['Lịch nội dung hằng tháng', 'B'], ['Hình ảnh, video sản phẩm / dịch vụ', 'B'], ['Bài blog / bài SEO', 'N'], ['Video giới thiệu doanh nghiệp', 'N'], ['Bộ banner quảng cáo số', 'N'], ['Vận hành tài khoản quảng cáo', 'N'], ['Brochure / catalogue điện tử', 'N'], ['Mẫu email và bản tin', 'N'], ['Đánh giá khách hàng, case study', 'N'], ['PR báo chí, KOL / KOC, sàn thương mại điện tử', 'T']]
+        },
+        {
+          id: 'g7', name: 'Ấn phẩm in', desc: 'Brochure, catalogue, bao bì, quà tặng', items: [
+            ['Brochure, tờ gấp', 'B'], ['Bao bì, tem nhãn, túi giấy, hộp', 'B'], ['Catalogue sản phẩm', 'N'], ['Tờ rơi (flyer / leaflet)', 'N'], ['Poster', 'N'], ['Bảng giá, menu', 'N'], ['Quà tặng thương hiệu', 'N'], ['Voucher, phiếu quà tặng, thẻ thành viên', 'T'], ['Thiệp, bao lì xì, lịch Tết', 'T']]
+        },
+        {
+          id: 'g8', name: 'Bảng biển và điểm bán', desc: 'Bảng hiệu, standee, backdrop, POSM', items: [
+            ['Bảng hiệu mặt tiền', 'B'], ['Biển tên công ty, biển phòng ban, biển chỉ dẫn', 'B'], ['Standee', 'B'], ['Logo / backdrop khu lễ tân', 'N'], ['Backdrop sự kiện, photobooth', 'N'], ['Banner, băng rôn, phướn', 'N'], ['Vật phẩm tại điểm bán (POSM)', 'N'], ['Gian hàng hội chợ, triển lãm', 'T'], ['Decal xe, nhận diện phương tiện', 'T'], ['Quảng cáo ngoài trời', 'T']]
+        },
+        {
+          id: 'g9', name: 'Vận hành và đo lường', desc: 'Kho tài sản, quy trình duyệt, báo cáo', items: [
+            ['Kho tài sản thương hiệu tập trung', 'B'], ['Quy trình duyệt ấn phẩm', 'B'], ['Báo cáo marketing định kỳ', 'B'], ['Danh sách nhà cung cấp', 'N'], ['Kịch bản xử lý khủng hoảng truyền thông', 'N']]
+        }
+      ];
+      var TAG = { B: 'Bắt buộc', N: 'Nên có', T: 'Tùy chọn' };
+      var NEED = [['C', 'Cần làm'], ['D', 'Đã có'], ['K', 'Không cần']];
+      var GOALS = ['Ra mắt thương hiệu hoặc sản phẩm mới', 'Làm mới hình ảnh thương hiệu', 'Tăng nhận biết thương hiệu', 'Tăng khách hàng và doanh số', 'Mở thêm chi nhánh, điểm bán', 'Bảo hộ thương hiệu', 'Chuẩn hóa ấn phẩm, tài liệu bán hàng'];
+      var HAVE = ['Logo và bộ nhận diện', 'Nhãn hiệu đã đăng ký', 'Website', 'Trang mạng xã hội', 'Nhân sự marketing nội bộ', 'File gốc thiết kế'];
+      var VALUES = ['Chất lượng', 'Uy tín', 'Tận tâm', 'Sáng tạo', 'Tốc độ', 'Giá hợp lý', 'Bền vững', 'Công nghệ', 'Truyền thống', 'An toàn'];
+      var TRAITS = ['Hiện đại', 'Sang trọng', 'Thân thiện', 'Trẻ trung', 'Chuyên nghiệp', 'Tối giản', 'Mạnh mẽ', 'Tinh tế', 'Gần gũi', 'Đáng tin cậy', 'Vui vẻ', 'Truyền thống'];
+      var CHANNELS = ['Facebook', 'Zalo', 'TikTok', 'Tìm kiếm Google', 'Website', 'Cửa hàng, điểm bán', 'Người quen giới thiệu', 'Sàn thương mại điện tử', 'Hội chợ, sự kiện', 'Đội kinh doanh'];
+      var BUDGET = [
+        ['setup', 'Ngân sách thiết lập ban đầu (VND)', ['Dưới 50 triệu', '50–150 triệu', '150–500 triệu', 'Trên 500 triệu', 'Chưa xác định']],
+        ['monthly', 'Ngân sách vận hành mỗi tháng (VND)', ['Dưới 10 triệu', '10–30 triệu', '30–100 triệu', 'Trên 100 triệu', 'Chưa xác định']],
+        ['start', 'Thời điểm muốn bắt đầu', ['Trong 1 tháng', '1–3 tháng', 'Sau 3 tháng', 'Chưa xác định']],
+        ['form', 'Hình thức hợp tác', ['Theo dự án', 'Theo tháng', 'Kết hợp', 'Cần tư vấn']]
+      ];
+      var KEY = 'mkt-survey-draft-v1';
+      var SUBMIT_KEY = 'mkt-survey-submitted-v1';
+      var S = { info: {}, cust: '', goals: [], have: [], groups: [], items: {}, brand: { values: [], traits: [], channels: [] }, budget: {} };
+      try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.info) S = saved; } catch (e) { }
+      S.brand = S.brand || { values: [], traits: [], channels: [] };
+      var cur = 0;
+      var dirtySinceSubmit = false;
+      function save() {
+        dirtySinceSubmit = true;
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+      }
+
+      function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+      function card() { var c = el('div', 'card'); for (var i = 0; i < arguments.length; i++) if (arguments[i]) c.appendChild(arguments[i]); return c; }
+      function chips(options, get, set, multi, max) {
+        var box = el('div', 'chips');
+        options.forEach(function (o) {
+          var b = el('button', 'chip', o); b.type = 'button';
+          function on() { var v = get(); return multi ? v.indexOf(o) >= 0 : v === o; }
+          b.setAttribute('aria-pressed', on() ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            var v = get();
+            if (multi) { var i = v.indexOf(o); if (i >= 0) v.splice(i, 1); else { if (max && v.length >= max) return; v.push(o); } set(v); }
+            else set(v === o ? '' : o);
+            save();
+            Array.prototype.forEach.call(box.children, function (c, k) {
+              var val = get(); var p = multi ? val.indexOf(options[k]) >= 0 : val === options[k];
+              c.setAttribute('aria-pressed', p ? 'true' : 'false');
+            });
+          });
+          box.appendChild(b);
+        });
+        return box;
+      }
+      function field(label, obj, key, id, multiline, ph) {
+        var l = el('label', 'f', label); l.setAttribute('for', id);
+        var inp = el(multiline ? 'textarea' : 'input'); if (!multiline) inp.type = 'text';
+        inp.id = id; inp.value = obj[key] || ''; if (ph) inp.placeholder = ph;
+        inp.addEventListener('input', function () { obj[key] = inp.value; save(); });
+        l.appendChild(inp); return l;
+      }
+      function group(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i]; }
+
+      function steps() {
+        var s = ['info', 'goals', 'groups'];
+        var sel = GROUPS.filter(function (g) { return S.groups.indexOf(g.id) >= 0; }).map(function (g) { return g.id; });
+        var brandAfter = sel.indexOf('g2') >= 0 ? 'g2' : (sel.indexOf('g1') >= 0 ? 'g1' : null);
+        sel.forEach(function (id) { s.push(id); if (id === brandAfter) s.push('brand'); });
+        s.push('budget', 'done');
+        return s;
+      }
+
+      var V = {};
+      V.info = function (st) {
+        st.appendChild(el('h1', '', 'Cho chúng tôi biết về doanh nghiệp của bạn'));
+        st.appendChild(el('p', 'lead', 'Mất khoảng 5 phút, phần lớn chỉ cần bấm chọn. Câu nào chưa rõ có thể bỏ qua.'));
+        st.appendChild(card(
+          field('Tên doanh nghiệp / thương hiệu', S.info, 'name', 'f-name'),
+          field('Sản phẩm, dịch vụ chính', S.info, 'product', 'f-product'),
+          field('Người liên hệ và số điện thoại', S.info, 'contact', 'f-contact'),
+          field('Website hoặc fanpage (nếu có)', S.info, 'web', 'f-web')));
+        st.appendChild(card(el('p', 'q', 'Khách hàng chính của bạn là'),
+          chips(['Cá nhân', 'Doanh nghiệp', 'Cả hai'], function () { return S.cust; }, function (v) { S.cust = v; })));
+      };
+      V.goals = function (st) {
+        st.appendChild(el('h1', '', 'Mục tiêu và hiện trạng'));
+        st.appendChild(card(el('p', 'q', 'Mục tiêu chính trong 12 tháng tới'), el('p', 'hint', 'Chọn tối đa 3.'),
+          chips(GOALS, function () { return S.goals; }, function (v) { S.goals = v; }, true, 3)));
+        st.appendChild(card(el('p', 'q', 'Doanh nghiệp hiện đã có'), el('p', 'hint', 'Chọn tất cả những gì đã có.'),
+          chips(HAVE, function () { return S.have; }, function (v) { S.have = v; }, true)));
+      };
+      V.groups = function (st) {
+        st.appendChild(el('h1', '', 'Bạn cần hỗ trợ ở những mảng nào?'));
+        st.appendChild(el('p', 'lead', 'Chọn các mảng quan tâm. Bước sau chỉ hỏi chi tiết những mảng bạn chọn.'));
+        var grid = el('div', 'grid2');
+        GROUPS.forEach(function (g) {
+          var b = el('button', 'gcard'); b.type = 'button';
+          b.appendChild(el('b', '', g.name)); b.appendChild(el('span', '', g.desc));
+          b.setAttribute('aria-pressed', S.groups.indexOf(g.id) >= 0 ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            var i = S.groups.indexOf(g.id); if (i >= 0) S.groups.splice(i, 1); else S.groups.push(g.id);
+            b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true'); save(); meter();
+          });
+          grid.appendChild(b);
+        });
+        st.appendChild(grid);
+        var all = el('button', 'btn link', 'Chọn tất cả 9 mảng'); all.type = 'button';
+        all.addEventListener('click', function () { S.groups = GROUPS.map(function (g) { return g.id; }); save(); render(); });
+        st.appendChild(all);
+      };
+      function groupView(g) {
+        return function (st) {
+          st.appendChild(el('h1', '', g.name));
+          st.appendChild(el('p', 'lead', 'Với mỗi hạng mục, chọn Cần làm, Đã có hoặc Không cần.'));
+          var bulk = el('button', 'btn', 'Đặt mọi mục bắt buộc là Cần làm'); bulk.type = 'button';
+          bulk.addEventListener('click', function () {
+            g.items.forEach(function (it, i) { if (it[1] === 'B') { var k = g.id + '-' + i; S.items[k] = S.items[k] || {}; S.items[k].need = 'C'; } });
+            save(); render();
+          });
+          st.appendChild(bulk);
+          var c = el('div', 'card');
+          g.items.forEach(function (it, i) {
+            var k = g.id + '-' + i; var row = el('div', 'item');
+            var nm = el('div', 'nm'); nm.appendChild(el('span', '', it[0])); nm.appendChild(el('span', 'tag ' + it[1], TAG[it[1]]));
+            row.appendChild(nm);
+            var seg = el('div', 'seg'); var noteBox = el('div');
+            function drawNote() {
+              noteBox.textContent = '';
+              if ((S.items[k] || {}).need === 'C') {
+                var inp = el('input'); inp.type = 'text'; inp.id = 'n-' + k; inp.placeholder = 'Số lượng, quy cách (không bắt buộc)';
+                inp.setAttribute('aria-label', 'Số lượng, quy cách cho ' + it[0]);
+                inp.value = S.items[k].note || '';
+                inp.addEventListener('input', function () { S.items[k].note = inp.value; save(); });
+                noteBox.appendChild(inp);
+              }
+            }
+            NEED.forEach(function (n) {
+              var b = el('button', '', n[1]); b.type = 'button';
+              b.setAttribute('aria-pressed', (S.items[k] || {}).need === n[0] ? 'true' : 'false');
+              b.addEventListener('click', function () {
+                S.items[k] = S.items[k] || {};
+                S.items[k].need = S.items[k].need === n[0] ? '' : n[0];
+                Array.prototype.forEach.call(seg.children, function (x, j) { x.setAttribute('aria-pressed', S.items[k].need === NEED[j][0] ? 'true' : 'false'); });
+                drawNote(); save();
+              });
+              seg.appendChild(b);
+            });
+            row.appendChild(seg); drawNote(); row.appendChild(noteBox); c.appendChild(row);
+          });
+          st.appendChild(c);
+        };
+      }
+      V.brand = function (st) {
+        var B = S.brand;
+        st.appendChild(el('h1', '', 'Vài câu hỏi về thương hiệu'));
+        st.appendChild(el('p', 'lead', 'Giúp chúng tôi hiểu thương hiệu trước khi đề xuất định vị và thiết kế. Các ô gõ chữ đều không bắt buộc.'));
+        st.appendChild(card(el('p', 'q', 'Giá trị cốt lõi của thương hiệu'), el('p', 'hint', 'Chọn tối đa 3.'),
+          chips(VALUES, function () { return B.values; }, function (v) { B.values = v; }, true, 3)));
+        st.appendChild(card(el('p', 'q', 'Mô tả thương hiệu bằng 3 từ'), el('p', 'hint', 'Chọn 3 từ gần nhất, hoặc gõ từ của riêng bạn.'),
+          chips(TRAITS, function () { return B.traits; }, function (v) { B.traits = v; }, true, 3),
+          field('Từ khác', B, 'traitsOther', 'b-traits')));
+        st.appendChild(card(el('p', 'q', 'Khách hàng tiếp cận thương hiệu qua kênh nào?'), el('p', 'hint', 'Chọn tất cả kênh phù hợp.'),
+          chips(CHANNELS, function () { return B.channels; }, function (v) { B.channels = v; }, true)));
+        st.appendChild(card(
+          field('Mục đích của thương hiệu là gì?', B, 'purpose', 'b-purpose', true),
+          field('Có câu chuyện nào đằng sau tên thương hiệu không?', B, 'story', 'b-story', true),
+          field('Khách hàng đang nhìn nhận thương hiệu thế nào?', B, 'view', 'b-view', true)));
+        st.appendChild(card(
+          field('Yếu tố hình ảnh hoặc màu sắc muốn xuất hiện trong logo', B, 'logo', 'b-logo', true),
+          field('3 thương hiệu / logo tạo cảm hứng cho bạn, và vì sao', B, 'like', 'b-like', true),
+          field('3 thương hiệu / logo bạn thấy không ổn, và vì sao', B, 'dislike', 'b-dislike', true)));
+      };
+      V.budget = function (st) {
+        st.appendChild(el('h1', '', 'Ngân sách và thời gian'));
+        st.appendChild(el('p', 'lead', 'Biết khoảng ngân sách giúp chúng tôi đề xuất phạm vi vừa sức.'));
+        BUDGET.forEach(function (b) {
+          st.appendChild(card(el('p', 'q', b[1]),
+            chips(b[2], function () { return S.budget[b[0]] || ''; }, function (v) { S.budget[b[0]] = v; })));
+        });
+        st.appendChild(card(
+          field('Mốc thời gian bắt buộc (khai trương, ra mắt, hội chợ)', S.budget, 'deadline', 'd-deadline'),
+          field('Ghi chú thêm', S.budget, 'note', 'd-note', true)));
+      };
+      function summary() {
+        var L = [], I = S.info, B = S.brand, D = S.budget;
+        function add(label, v) { if (v && String(v).trim()) L.push(label + ': ' + String(v).trim()); }
+        L.push('KHẢO SÁT NHU CẦU MARKETING'); L.push('');
+        add('Doanh nghiệp', I.name); add('Sản phẩm, dịch vụ', I.product); add('Liên hệ', I.contact); add('Website / fanpage', I.web); add('Khách hàng chính', S.cust);
+        add('Mục tiêu', S.goals.join('; ')); add('Đã có', S.have.join('; '));
+        var any = false;
+        GROUPS.forEach(function (g, gi) {
+          if (S.groups.indexOf(g.id) < 0) return;
+          var c = [], d = [], k0 = [];
+          g.items.forEach(function (it, i) {
+            var a = S.items[g.id + '-' + i] || {};
+            if (a.need === 'C') c.push('  - ' + it[0] + (a.note && a.note.trim() ? ' (' + a.note.trim() + ')' : ''));
+            else if (a.need === 'D') d.push(it[0]); else if (a.need === 'K') k0.push(it[0]);
+          });
+          if (!any) { L.push(''); L.push('PHẠM VI CÔNG VIỆC'); any = true; }
+          L.push(''); L.push((gi + 1) + '. ' + g.name.toUpperCase());
+          L.push('Cần làm (' + c.length + '):'); if (c.length) L.push.apply(L, c); else L.push('  - chưa chọn');
+          if (d.length) L.push('Đã có: ' + d.join('; '));
+          if (k0.length) L.push('Không cần: ' + k0.join('; '));
+        });
+        var bl = [];
+        function badd(label, v) { if (v && String(v).trim()) bl.push(label + ': ' + String(v).trim()); }
+        badd('Giá trị cốt lõi', (B.values || []).join(', '));
+        badd('3 từ mô tả', (B.traits || []).concat(B.traitsOther && B.traitsOther.trim() ? [B.traitsOther.trim()] : []).join(', '));
+        badd('Kênh tiếp cận khách hàng', (B.channels || []).join(', '));
+        badd('Mục đích thương hiệu', B.purpose); badd('Câu chuyện tên thương hiệu', B.story); badd('Góc nhìn của khách hàng', B.view);
+        badd('Yếu tố mong muốn trong logo', B.logo); badd('Thương hiệu tạo cảm hứng', B.like); badd('Thương hiệu thấy không ổn', B.dislike);
+        if (bl.length) { L.push(''); L.push('THƯƠNG HIỆU'); L.push.apply(L, bl); }
+        var dl = L.length; L.push(''); L.push('NGÂN SÁCH VÀ THỜI GIAN');
+        var n0 = L.length;
+        add('Ngân sách ban đầu', D.setup); add('Ngân sách mỗi tháng', D.monthly); add('Bắt đầu', D.start); add('Hình thức', D.form); add('Mốc bắt buộc', D.deadline); add('Ghi chú', D.note);
+        if (L.length === n0) L.length = dl;
+        return L.join('\n');
+      }
+      function buildPayload() {
+        var I = S.info || {}, B = S.brand || {}, D = S.budget || {};
+        var selectedGroupNames = [], needLines = [], haveLines = [], noNeedLines = [];
+        GROUPS.forEach(function (g) {
+          if (S.groups.indexOf(g.id) < 0) return;
+          selectedGroupNames.push(g.name);
+          var c = [], d = [], k0 = [];
+          g.items.forEach(function (it, i) {
+            var a = S.items[g.id + '-' + i] || {};
+            if (a.need === 'C') c.push(it[0] + (a.note && a.note.trim() ? ' (' + a.note.trim() + ')' : ''));
+            else if (a.need === 'D') d.push(it[0]);
+            else if (a.need === 'K') k0.push(it[0]);
+          });
+          if (c.length) needLines.push('[' + g.name + '] ' + c.join('; '));
+          if (d.length) haveLines.push('[' + g.name + '] ' + d.join('; '));
+          if (k0.length) noNeedLines.push('[' + g.name + '] ' + k0.join('; '));
+        });
+        var traitsList = (B.traits || []).slice();
+        if (B.traitsOther && B.traitsOther.trim()) traitsList.push(B.traitsOther.trim());
+        return {
+          businessName: (I.name || '').trim(),
+          product: (I.product || '').trim(),
+          contact: (I.contact || '').trim(),
+          web: (I.web || '').trim(),
+          customerType: S.cust || '',
+          goals: (S.goals || []).join('; '),
+          have: (S.have || []).join('; '),
+          selectedGroups: selectedGroupNames.join('; '),
+          itemsNeed: needLines.join('\n'),
+          itemsHave: haveLines.join('\n'),
+          itemsNoNeed: noNeedLines.join('\n'),
+          brandValues: (B.values || []).join(', '),
+          brandTraits: traitsList.join(', '),
+          brandChannels: (B.channels || []).join(', '),
+          brandPurpose: (B.purpose || '').trim(),
+          brandStory: (B.story || '').trim(),
+          brandView: (B.view || '').trim(),
+          brandLogo: (B.logo || '').trim(),
+          brandLike: (B.like || '').trim(),
+          brandDislike: (B.dislike || '').trim(),
+          budgetSetup: D.setup || '',
+          budgetMonthly: D.monthly || '',
+          budgetStart: D.start || '',
+          budgetForm: D.form || '',
+          budgetDeadline: (D.deadline || '').trim(),
+          budgetNote: (D.note || '').trim(),
+          summary: summary(),
+          rawState: S
+        };
+      }
+
+      V.done = function (st) {
+        st.appendChild(el('h1', '', 'Xong. Gửi câu trả lời cho chúng tôi'));
+        st.appendChild(el('p', 'lead', 'Kiểm tra lại bản tóm tắt bên dưới rồi bấm Gửi khảo sát để lưu trực tiếp về hệ thống.'));
+        var ta = el('textarea', 'out'); ta.id = 'out'; ta.readOnly = true; ta.value = summary();
+        ta.setAttribute('aria-label', 'Bản tóm tắt câu trả lời');
+        var msg = el('p', 'status'); msg.setAttribute('role', 'status');
+
+        function setMsg(type, text) {
+          msg.className = 'status' + (type ? ' ' + type : '');
+          msg.textContent = text || '';
+        }
+
+        var submitBtn = el('button', 'btn primary', 'Gửi khảo sát'); submitBtn.type = 'button';
+        var copyBtn = el('button', 'btn', 'Sao chép câu trả lời'); copyBtn.type = 'button';
+        var actions = el('div', 'actions');
+        actions.appendChild(submitBtn);
+        actions.appendChild(copyBtn);
+
+        try {
+          var prevSub = JSON.parse(localStorage.getItem(SUBMIT_KEY) || 'null');
+          if (prevSub && prevSub.summary === ta.value && !dirtySinceSubmit) {
+            setMsg('ok', 'Khảo sát này đã được gửi thành công lúc ' + prevSub.time + '.');
+            submitBtn.textContent = 'Gửi lại khảo sát';
+          }
+        } catch (e) { }
+
+        var isSending = false;
+        submitBtn.addEventListener('click', function () {
+          if (isSending) return;
+          if (!WEBHOOK_URL || WEBHOOK_URL.indexOf('https://') !== 0) {
+            setMsg('warn', 'Chưa cấu hình WEBHOOK_URL trong mã nguồn. Hãy dán link Google Apps Script hoặc bấm "Sao chép câu trả lời" để gửi thủ công.');
+            return;
+          }
+          isSending = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang gửi...';
+          setMsg('', '');
+
+          fetch(WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(buildPayload())
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data || !data.ok) throw new Error((data && data.error) || 'Lỗi không xác định');
+              var timeLabel = data.timestamp || new Date().toLocaleString('vi-VN');
+              dirtySinceSubmit = false;
+              try { localStorage.setItem(SUBMIT_KEY, JSON.stringify({ time: timeLabel, summary: ta.value })); } catch (e) { }
+              setMsg('ok', 'Đã gửi khảo sát thành công (' + timeLabel + '). Cảm ơn bạn đã hoàn thành!');
+              submitBtn.textContent = 'Đã gửi thành công ✓';
+            })
+            .catch(function (err) {
+              setMsg('err', 'Gửi tự động chưa thành công (' + err.message + '). Vui lòng thử lại hoặc bấm "Sao chép câu trả lời" để gửi qua Zalo/email.');
+              submitBtn.textContent = 'Thử gửi lại';
+            })
+            .finally(function () {
+              isSending = false;
+              submitBtn.disabled = false;
+            });
+        });
+
+        copyBtn.addEventListener('click', function () {
+          function fallback() {
+            ta.focus(); ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { }
+            setMsg(ok ? 'ok' : 'err', ok ? 'Đã sao chép. Dán vào Zalo hoặc email để gửi.' : 'Chưa sao chép được. Hãy chọn toàn bộ nội dung trong ô và sao chép thủ công.');
+          }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(ta.value).then(function () {
+                setMsg('ok', 'Đã sao chép. Dán vào Zalo hoặc email để gửi.');
+              }, fallback);
+            } else fallback();
+          } catch (e) { fallback(); }
+        });
+
+        st.appendChild(card(actions, msg, ta));
+        var armed = false; var reset = el('button', 'btn link', 'Xóa câu trả lời và làm lại'); reset.type = 'button';
+        reset.addEventListener('click', function () {
+          if (!armed) { armed = true; reset.textContent = 'Bấm lần nữa để xóa toàn bộ câu trả lời'; return; }
+          S = { info: {}, cust: '', goals: [], have: [], groups: [], items: {}, brand: { values: [], traits: [], channels: [] }, budget: {} };
+          try { localStorage.removeItem(SUBMIT_KEY); } catch (e) { }
+          save(); cur = 0; render();
+        });
+        st.appendChild(reset);
+      };
+
+      var stage = document.getElementById('stage'), back = document.getElementById('back'), next = document.getElementById('next');
+      function meter() {
+        var s = steps();
+        document.getElementById('bar').style.width = Math.round(cur / (s.length - 1) * 100) + '%';
+        document.getElementById('stepno').textContent = 'Bước ' + (cur + 1) + ' / ' + s.length;
+      }
+      function render() {
+        var s = steps(); if (cur > s.length - 1) cur = s.length - 1;
+        var id = s[cur]; stage.textContent = '';
+        (V[id] || groupView(group(id)))(stage);
+        back.style.visibility = cur === 0 ? 'hidden' : 'visible';
+        next.style.display = id === 'done' ? 'none' : '';
+        next.textContent = s[cur + 1] === 'done' ? 'Xem lại & Gửi' : 'Tiếp tục';
+        meter(); window.scrollTo(0, 0);
+      }
+      back.addEventListener('click', function () { if (cur > 0) { cur--; render(); } });
+      next.addEventListener('click', function () { if (cur < steps().length - 1) { cur++; render(); } });
+      render();
+    })();
+  </script>
+</body>
+
+</html>
